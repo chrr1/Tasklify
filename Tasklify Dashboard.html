@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasklify – Dashboard</title>
+<style>
+:root{--page:#e9e3d2;--win:#fff;--side:#fff;--main:#f6f6f5;--card:#fff;--soft:#f1f0ee;--line:#e7e6e3;--text:#151515;--muted:#6f6e6a;--btn:#111;--btnt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#2a2820;--win:#1b1b1a;--side:#1b1b1a;--main:#222221;--card:#2a2a28;--soft:#2f2f2d;--line:#363634;--text:#f2f2f0;--muted:#a3a29d;--btn:#f2f2f0;--btnt:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#2a2820;--win:#1b1b1a;--side:#1b1b1a;--main:#222221;--card:#2a2a28;--soft:#2f2f2d;--line:#363634;--text:#f2f2f0;--muted:#a3a29d;--btn:#f2f2f0;--btnt:#111;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:13px/1.35 Inter,"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px}
+svg{flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.win{max-width:1120px;margin:0 auto;background:var(--win);border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.08);overflow:hidden;border:6px solid var(--win)}
+.chrome{display:flex;align-items:center;gap:14px;padding:10px 14px;color:var(--muted)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%}
+.url{margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);border-radius:8px;width:min(340px,40%);padding:6px;font-size:12px;color:var(--text)}
+.app{display:grid;grid-template-columns:230px 1fr;background:var(--main);border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:740px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.ws{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 30% 30%,#ff6a3d,#3b1f6b 60%,#111);border:2px solid #111;display:grid;place-items:center}
+.ws b{font-size:13px;display:flex;gap:6px;align-items:center}.pro{font-size:9px;background:#111;color:#fff;border-radius:4px;padding:1px 5px}
+.ws small{color:var(--muted);font-size:10.5px;display:block}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:9px;padding:9px 10px;color:var(--muted);margin:6px 0}
+.search kbd{margin-left:auto;background:var(--card);border-radius:4px;padding:0 6px;font:inherit;font-size:11px}
+.grp{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;margin:8px 0 2px 2px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:0;background:none;width:100%;text-align:left;font-size:12.5px}
+.nav.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1);font-weight:600;outline:1px solid var(--line)}
+.badge{margin-left:auto;background:#ef3b3b;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;font-weight:600}
+.sp{flex:1}
+.user{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+.user b{font-size:12px;display:block}.user small{color:var(--muted);font-size:10.5px}
+.main{padding:0;min-width:0}
+.top{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);gap:10px}
+.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--text);font-weight:500}
+.top .sp{flex:1}
+.stack{display:flex}.stack .av{margin-left:-6px;border:2px solid var(--card)}.stack .av:first-child{margin:0}
+.plus4{background:#fbe0d6;color:#c2502a;font-size:10.5px;border-radius:12px;padding:3px 7px;margin-left:-6px;border:2px solid var(--card)}
+.ib{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.pbtn{background:var(--btn);color:var(--btnt);border:0;border-radius:9px;padding:9px 14px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px}
+.av{width:22px;height:22px;border-radius:50%;display:inline-block}
+.body{padding:22px 20px}
+h1{font-size:19px;margin:0 0 4px;font-weight:700;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:12px}
+.banner{margin:16px 0;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.banner b{color:var(--text);font-weight:600}
+.spark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#ff8a3d,#e8326e 55%,#8a3cf0);display:grid;place-items:center}
+.wbtn{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .r{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:12px}
+.stat .r span{display:flex;align-items:center;gap:2px;font-weight:500}
+.ico{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center}
+.stat strong{font-size:17px;display:block;font-weight:700}.stat small{color:var(--muted);font-size:11.5px}
+.tabs{display:flex;align-items:center;margin:16px 0 14px;gap:8px}
+.tabset{display:flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px}
+.tab{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 10px;border-radius:7px;font-size:12px;color:var(--muted)}
+.tab.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:500}
+.tabs .sp{flex:1}
+.sq{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.sq.d{background:var(--soft)}
+.nbtn{background:var(--btn);color:var(--btnt);border:0;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;height:30px;font-size:12px;font-weight:600}
+.nbtn i{border-left:1px solid #555;padding:0 5px;display:grid}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.ch{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.pill{display:flex;align-items:center;gap:6px;border-radius:14px;padding:4px 8px 4px 6px;font-size:11.5px;font-weight:600}
+.pill em{font-style:normal;background:rgba(0,0,0,.07);border-radius:10px;padding:0 6px;font-size:10.5px;font-weight:500}
+.pill .d{width:11px;height:11px;border-radius:50%;border:2px solid currentColor}
+.ch .sp{flex:1}
+.col{border-radius:12px;padding:8px}
+.col.m{background:var(--soft)}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.col.m .tk{background:transparent;border-color:transparent;padding:6px 4px 8px}
+.col.m .tk+.tk{border-top:1px solid var(--line);border-radius:0}
+.t1{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10.5px;margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:500;border:1px solid}
+.urg{color:#e0342f;background:#fdecec;border-color:#f6c9c7}.low{color:#1f9d55;background:#e6f6ec;border-color:#bfe6cd}.med{color:#8a3cf0;background:#f2eafe;border-color:#dcc7fa}
+.tk h4{margin:0;font-size:12.5px;font-weight:600}.tk p{margin:2px 0 8px;color:var(--muted);font-size:11px}
+.due{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--card)}
+.ft{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:10.5px;color:var(--muted)}
+.ft .av{width:19px;height:19px;border:2px solid var(--card);margin-left:-7px}.ft .av:first-child{margin:0}
+.ft .c{display:flex;align-items:center;gap:4px;margin-left:auto}
+.np{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;font-size:12px;display:flex;justify-content:center;gap:6px;align-items:center}
+.ghost{border:1.5px dashed #cfcdc8;border-radius:10px;height:120px;margin-bottom:8px}
+.pend{position:relative}
+.float{position:absolute;left:-8px;top:2px;width:calc(100% + 4px);transform:rotate(2.5deg);box-shadow:0 14px 30px rgba(0,0,0,.2);margin:0}
+.pend .np{margin-top:14px}
+@media (max-width:980px){.app{grid-template-columns:1fr}.side{display:none}.stats,.cols{grid-template-columns:repeat(2,1fr)}.tabs{flex-wrap:wrap}}
+@media (max-width:560px){.stats,.cols{grid-template-columns:1fr}.url{display:none}.chrome .hide{display:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+const P={
+act:"M22 12h-4l-3 9L9 3l-3 9H2",chk:"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+cal:"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+msg:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",bar:"M12 20V10M18 20V4M6 20v-4",
+wf:"M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 9v3a3 3 0 0 0 3 3h6",
+bell:"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+usr:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+inb:"M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z",
+plug:"M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4",
+help:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
+set:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+sea:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",plus:"M12 5v14M5 12h14",
+chr:"M9 18l6-6-6-6",chd:"M6 9l6 6 6-6",ud:"M7 15l5 5 5-5M7 9l5-5 5 5",
+lnk:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+flag:"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7",
+bag:"M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+fil:"M22 3H2l8 9.5V19l4 2v-8.5z",zap:"M13 2L3 14h9l-1 8 10-12h-9z",
+dots:"M5 12h.01M12 12h.01M19 12h.01",kan:"M3 3h6v18H3zM15 3h6v10h-6z",tl:"M3 6h10M7 12h14M5 18h9",
+tbl:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18",sb:"M3 3h18v18H3zM9 3v18",
+al:"M19 12H5M12 19l-7-7 7-7",ar:"M5 12h14M12 5l7 7-7 7",rf:"M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
+dl:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+mc:"M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z",
+lay:"M12 2l9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5",ok:"M22 11v1a10 10 0 1 1-6-9M22 4L12 14l-3-3",
+clk:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"};
+const I=({n,s=15,w=1.8,c})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c||"currentColor"} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"><path d={P[n]}/></svg>;
+const SK=["#e8a07a","#c98a6b","#f1c27d","#a8745a","#d99a86"];
+const Av=({i=0})=><span className="av" style={{background:`radial-gradient(circle at 50% 35%,${SK[i%5]} 0 38%,${["#2b2b2b","#5b3a29","#c47a2c","#1f3a5f","#7a2e4a"][i%5]} 40%)`}}/>;
+const Stack=({ids})=><span className="stack">{ids.map(i=><Av key={i} i={i}/>)}</span>;
+const T={urgent:["urg","Urgent"],low:["low","Low"],med:["med","Medium"]};
+const Tag=({k})=><span className={"tag "+T[k][0]}>{k==="med"?<I n="flag" s={10}/>:<I n="flag" s={10}/>}{T[k][1]}</span>;
+function Card({d}){return(
+<div className="tk" style={d.cls?{}:null}>
+<div className="t1"><I n="lnk" s={12}/>{d.id}<Tag k={d.tag}/></div>
+<h4>{d.t}</h4><p>{d.s}</p>
+{d.due&&<span className="due"><I n="cal" s={11}/>Due to: {d.due}</span>}
+<div className="ft"><Stack ids={d.av}/><span className="c"><I n="mc" s={12}/>{d.c}</span><span>{d.d}</span></div>
+</div>)}
+const cols=[
+{n:"Not Started",bg:"#e4e3e0",fg:"#2a2a2a",m:1,items:[
+{id:"WEB - 21",tag:"urgent",t:"Partone Consultancy Website",s:"New Homepage",due:"March 21, 25",av:[0,1,2],c:13,d:"March 16, 2025"},
+{id:"WEB - 68",tag:"med",t:"Design Wireframes - Homepage",s:"New Homepage",due:"Jan 12, 25",av:[3],c:"08",d:"Jan 02, 2025"}]},
+{n:"Pending",bg:"#fbd3dc",fg:"#d6264f",m:1,pend:1,items:[]},
+{n:"Completed",bg:"#d4f3dc",fg:"#17803f",items:[
+{id:"WEB - 12",tag:"low",t:"MTC Design Approval",s:"New Homepage",due:"March 10, 25",av:[0,1,4],c:10,d:"March 04, 2025"},
+{id:"WEB - 97",tag:"med",t:"Nexa Components Revision",s:"UI - Design System",due:"March 29, 25",av:[2,4],c:28,d:"March 12, 2025"}]},
+{n:"Under Review",bg:"#e8dcfb",fg:"#7a35d6",items:[
+{id:"WEB - 88",tag:"urgent",t:"V0.1 Components Design System",s:"Components & Elements",due:"March 20, 25",av:[1],c:14,d:"March 06, 2025"}]}];
+const floatCard={id:"WEB - 28",tag:"urgent",t:"Modify Content for Homepage",s:"New Homepage",due:"May 23, 25",av:[0,4],c:16,d:"May 18, 2025"};
+const Stat=({i,n,l})=><div className="stat"><div className="r"><span className="ico"><I n={i} s={15}/></span><span>View Details <I n="chr" s={13}/></span></div><strong>{n}</strong><small>{l}</small></div>;
+function App(){
+const [nav,setNav]=useState("Overview"),[tab,setTab]=useState("Kanban");
+const items=[["Overview","act"],["Tasks","chk"],["Calendar","cal"],["Chat","msg"],["Reporting","bar"],["Workflow","wf"]];
+const tools=[["Notifications","bell",5],["Members","usr"],["Inbox","inb"],["Integrations","plug"]];
+const Nv=({n,i,b})=><button className={"nav"+(nav===n?" on":"")} onClick={()=>setNav(n)}><I n={i} s={15}/>{n}{b&&<span className="badge">{b}</span>}</button>;
+return(
+<div className="win">
+<div className="chrome">
+<span className="dots"><i style={{background:"#ff5f57"}}/><i style={{background:"#febc2e"}}/><i style={{background:"#28c840"}}/></span>
+<I n="sb" s={16}/><span className="hide" style={{display:"flex",gap:14}}><I n="al" s={16}/><I n="ar" s={16}/><I n="rf" s={15}/></span>
+<span className="url"><I n="lock" s={12}/>lander.studio<I n="lnk" s={12}/></span>
+<span className="hide" style={{display:"flex",gap:14}}><I n="dl" s={16}/><I n="plus" s={16}/></span>
+</div>
+<div className="app">
+<aside className="side">
+<div className="ws"><span className="logo"><I n="zap" s={16} c="#fff"/></span><div style={{flex:1}}><b>Tasklify <span className="pro">Pro</span></b><small>landerstudio@gmail.com</small></div><I n="ud" s={14}/></div>
+<div className="search"><I n="sea" s={14}/>Search<kbd>/</kbd></div>
+<div className="grp">Dashboard <I n="chd" s={12}/></div>
+{items.map(([n,i])=><Nv key={n} n={n} i={i}/>)}
+<div className="grp" style={{marginTop:14}}>Tools <I n="chd" s={12}/></div>
+{tools.map(([n,i,b])=><Nv key={n} n={n} i={i} b={b}/>)}
+<div className="sp"/>
+<Nv n="Help Center" i="help"/><Nv n="Settings" i="set"/>
+<div className="user"><Av i={0}/><div style={{flex:1}}><b>David Johnson</b><small>davidj@gmail.com</small></div><I n="ud" s={14}/></div>
+</aside>
+<section className="main">
+<div className="top">
+<span className="crumb">Dashboard / <b>Overview</b></span><span className="sp"/>
+<span className="stack"><Av i={0}/><Av i={1}/><Av i={2}/><span className="plus4">+4</span></span>
+<button className="ib"><I n="set" s={16}/></button><button className="ib"><I n="bell" s={16}/></button>
+<button className="pbtn"><I n="plus" s={14}/>Create Task</button>
+</div>
+<div className="body">
+<h1>Welcome Back David..!</h1>
+<div className="sub">Stay on top of your tasks, monitor progress, and track status.</div>
+<div className="banner"><span className="spark"><I n="zap" s={15} c="#fff"/></span><span><b>Tasklify AI is now available.</b> Access your activity and timeline right away on all new dashboard</span><button className="wbtn">View Details</button></div>
+<div className="stats">
+<Stat i="usr" n="216" l="Active Employees"/><Stat i="lay" n="312" l="Active Projects"/><Stat i="bag" n="184" l="Number of Task"/><Stat i="ok" n="84.12%" l="Target Percentage Completed"/>
+</div>
+<div className="tabs">
+<div className="tabset">{[["Kanban","kan"],["Timeline","tl"],["Spreadsheet","tbl"],["Calendar","cal"]].map(([n,i])=><button key={n} className={"tab"+(tab===n?" on":"")} onClick={()=>setTab(n)}><I n={i} s={13}/>{n}</button>)}</div>
+<span className="sp"/>
+<button className="sq d"><I n="fil" s={13}/></button><button className="sq d"><I n="ud" s={13}/></button><button className="sq d"><I n="zap" s={13}/></button><button className="sq d"><I n="sea" s={13}/></button><button className="sq d"><I n="dots" s={13}/></button>
+<button className="nbtn">New<i><I n="chd" s={12}/></i></button>
+</div>
+<div className="cols">
+{cols.map(c=><div key={c.n}>
+<div className="ch"><span className="pill" style={{background:c.bg,color:c.fg}}><span className="d"/>{c.n}<em>24</em></span><span className="sp"/><I n="dots" s={15}/></div>
+<div className={"col"+(c.m?" m":"")}>
+{c.pend?<div className="pend"><div className="ghost"/><div className="tk float"><div className="t1"><I n="lnk" s={12}/>{floatCard.id}<Tag k="urgent"/></div><h4>{floatCard.t}</h4><p>{floatCard.s}</p><span className="due"><I n="cal" s={11}/>Due to: {floatCard.due}</span><div className="ft"><Stack ids={floatCard.av}/><span className="c"><I n="mc" s={12}/>{floatCard.c}</span><span>{floatCard.d}</span></div></div></div>
+:c.items.map(d=><Card key={d.id} d={d}/>)}
+<button className="np" style={c.items.length&&!c.pend&&c.n==="Under Review"?{}:c.n==="Pending"||c.n==="Under Review"?{}:{display:"none"}}><I n="plus" s={13}/>New Page</button>
+</div>
+</div>)}
+</div>
+</div>
+</section>
+</div>
+</div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
