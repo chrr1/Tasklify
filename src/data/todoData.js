@@ -55,7 +55,15 @@ export const KANBAN_COLUMNS = [
   },
 ];
 
-export const TODAY_ISO = '2026-12-02';
+export function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export const TODAY_ISO = getTodayIso();
 
 export const INITIAL_TASKS = [
   {

@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CATEGORIES, TODAY_ISO } from './data/todoData';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import {
-  CATEGORIES,
-  INITIAL_TASKS,
-  TODAY_ISO,
-} from './data/todoData';
+  createTaskInDb,
+  deleteTaskInDb,
+  fetchTasks,
+  getInitialSession,
+  saveLocalTasks,
+  signOutUser,
+  updateTaskInDb,
+} from './lib/taskService';
+import { AuthPage } from './components/AuthPage';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { StatsGrid } from './components/StatsGrid';
@@ -13,7 +20,6 @@ import { TaskListView } from './components/TaskListView';
 import { CalendarView } from './components/CalendarView';
 import { TaskModal } from './components/TaskModal';
 
-const STORAGE_KEY = 'tasklify_personal_tasks_v1';
 const PRIORITY_RANK = { urgent: 0, med: 1, low: 2 };
 
 function getTimeGreeting() {
@@ -24,21 +30,10 @@ function getTimeGreeting() {
   return 'Selamat Malam';
 }
 
-function loadInitialTasks() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // Ignore storage errors and fall back to seed tasks
-  }
-  return INITIAL_TASKS;
-}
-
 export default function App() {
-  const [tasks, setTasks] = useState(loadInitialTasks);
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [tasks, setTasks] = useState([]);
   const [activeNav, setActiveNav] = useState('Overview');
   const [activeTab, setActiveTab] = useState('Kanban');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -50,18 +45,60 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [defaultStatus, setDefaultStatus] = useState('todo');
+  const [dbError, setDbError] = useState('');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch {
-      // Ignore storage quota errors
+    let active = true;
+
+    getInitialSession().then((initialUser) => {
+      if (!active) return;
+      setUser(initialUser);
+      setAuthReady(true);
+    });
+
+    if (isSupabaseConfigured) {
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(session?.user ?? null);
+      });
+      return () => {
+        active = false;
+        data.subscription.unsubscribe();
+      };
     }
-  }, [tasks]);
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setTasks([]);
+      return;
+    }
+    let active = true;
+    setDbError('');
+    fetchTasks(user.id)
+      .then((loaded) => {
+        if (active) setTasks(loaded);
+      })
+      .catch((err) => {
+        if (active) setDbError(err?.message || 'Gagal memuat tugas dari database.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (user && (!isSupabaseConfigured || user.id === 'demo-user')) {
+      saveLocalTasks(tasks);
+    }
+  }, [tasks, user]);
 
   const handleSelectNav = (nav) => {
     setActiveNav(nav);
@@ -76,30 +113,73 @@ export default function App() {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const handleToggleDone = (taskId) => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? { ...t, status: t.status === 'done' ? 'todo' : 'done' }
-          : t
-      )
-    );
+  const handleSignOut = async () => {
+    await signOutUser();
+    setUser(null);
   };
 
-  const handleTogglePin = (taskId) => {
+  const handleToggleDone = async (taskId) => {
+    const target = tasks.find((t) => t.id === taskId);
+    if (!target) return;
+    const prevStatus = target.status;
+    const nextStatus = prevStatus === 'done' ? 'todo' : 'done';
     setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, pinned: !t.pinned } : t))
+      prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus } : t))
     );
+    try {
+      await updateTaskInDb(taskId, { status: nextStatus }, user?.id);
+    } catch (err) {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, status: prevStatus } : t))
+      );
+      setDbError(err?.message || 'Gagal memperbarui status tugas.');
+    }
   };
 
-  const handleChangeStatus = (taskId, newStatus) => {
+  const handleTogglePin = async (taskId) => {
+    const target = tasks.find((t) => t.id === taskId);
+    if (!target) return;
+    const prevPinned = Boolean(target.pinned);
+    const nextPinned = !prevPinned;
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, pinned: nextPinned } : t))
+    );
+    try {
+      await updateTaskInDb(taskId, { pinned: nextPinned }, user?.id);
+    } catch (err) {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, pinned: prevPinned } : t))
+      );
+      setDbError(err?.message || 'Gagal menyematkan tugas.');
+    }
+  };
+
+  const handleChangeStatus = async (taskId, newStatus) => {
+    const target = tasks.find((t) => t.id === taskId);
+    if (!target) return;
+    const prevStatus = target.status;
     setTasks((prev) =>
       prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
     );
+    try {
+      await updateTaskInDb(taskId, { status: newStatus }, user?.id);
+    } catch (err) {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, status: prevStatus } : t))
+      );
+      setDbError(err?.message || 'Gagal mengubah status tugas.');
+    }
   };
 
-  const handleDeleteTask = (taskId) => {
+  const handleDeleteTask = async (taskId) => {
+    const prevTasks = tasks;
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    try {
+      await deleteTaskInDb(taskId, user?.id);
+    } catch (err) {
+      setTasks(prevTasks);
+      setDbError(err?.message || 'Gagal menghapus tugas.');
+    }
   };
 
   const handleOpenCreate = (status = 'todo') => {
@@ -113,17 +193,23 @@ export default function App() {
     setModalOpen(true);
   };
 
-  const handleSaveTask = (taskData) => {
+  const handleSaveTask = async (taskData) => {
+    setDbError('');
     if (taskData.id) {
+      const prevTasks = tasks;
       setTasks((prev) =>
         prev.map((t) => (t.id === taskData.id ? { ...t, ...taskData } : t))
       );
+      try {
+        await updateTaskInDb(taskData.id, taskData, user?.id);
+      } catch (err) {
+        setTasks(prevTasks);
+        setDbError(err?.message || 'Gagal memperbarui tugas.');
+        throw err;
+      }
     } else {
-      const newTask = {
-        ...taskData,
-        id: `task-${Date.now()}`,
-      };
-      setTasks((prev) => [newTask, ...prev]);
+      const created = await createTaskInDb(taskData, user?.id);
+      setTasks((prev) => [created, ...prev]);
     }
   };
 
@@ -133,7 +219,10 @@ export default function App() {
     return tasks
       .filter((task) => {
         if (activeNav === 'Today' && task.dueDate !== TODAY_ISO) return false;
-        if (activeNav === 'Upcoming' && (!task.dueDate || task.dueDate <= TODAY_ISO)) {
+        if (
+          activeNav === 'Upcoming' &&
+          (!task.dueDate || task.dueDate <= TODAY_ISO)
+        ) {
           return false;
         }
         if (categoryFilter !== 'All' && task.category !== categoryFilter) {
@@ -159,7 +248,23 @@ export default function App() {
       });
   }, [tasks, activeNav, categoryFilter, searchQuery, sortBy]);
 
+  if (!authReady) return null;
+
+  if (!user) {
+    return (
+      <AuthPage
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onAuthSuccess={setUser}
+      />
+    );
+  }
+
   const doneCount = tasks.filter((t) => t.status === 'done').length;
+  const displayName =
+    user.user_metadata?.full_name?.split(' ')[0] ||
+    user.email?.split('@')[0] ||
+    'David';
 
   return (
     <div className={`app${sidebarCollapsed ? ' side-collapsed' : ''}`}>
@@ -181,14 +286,31 @@ export default function App() {
           doneCount={doneCount}
           totalCount={tasks.length}
           onOpenCreate={() => handleOpenCreate('todo')}
+          onSignOut={handleSignOut}
         />
 
         <main className="body">
-          <h1>{getTimeGreeting()}, David!</h1>
+          <h1>
+            {getTimeGreeting()}, {displayName}!
+          </h1>
           <div className="sub">
             Kelola rutinitas harian, deadline kampus, dan pekerjaanmu dalam satu
             tempat.
           </div>
+
+          {dbError && (
+            <div className="db-error-bar">
+              <span>{dbError}</span>
+              <button
+                type="button"
+                className="icon-act"
+                onClick={() => setDbError('')}
+                aria-label="Tutup error"
+              >
+                ×
+              </button>
+            </div>
+          )}
 
           <StatsGrid tasks={tasks} onSelectNav={handleSelectNav} />
 
@@ -245,7 +367,9 @@ export default function App() {
         isOpen={modalOpen}
         initialTask={editingTask}
         defaultStatus={defaultStatus}
-        defaultCategory={CATEGORIES.includes(categoryFilter) ? categoryFilter : 'Daily'}
+        defaultCategory={
+          CATEGORIES.includes(categoryFilter) ? categoryFilter : 'Daily'
+        }
         onClose={() => setModalOpen(false)}
         onSave={handleSaveTask}
       />

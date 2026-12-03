@@ -1,0 +1,25 @@
+{
+  "name": "Tasklify – Personal Task Manager",
+  "short_name": "Tasklify",
+  "description": "Kelola rutinitas harian, deadline kampus, dan pekerjaanmu dalam satu tempat.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8f7f4",
+  "theme_color": "#1c1c1a",
+  "icons": [
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

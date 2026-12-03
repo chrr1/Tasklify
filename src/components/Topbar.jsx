@@ -7,6 +7,7 @@ export function Topbar({
   doneCount,
   totalCount,
   onOpenCreate,
+  onSignOut,
 }) {
   const isDark = theme === 'dark';
   const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
@@ -41,6 +42,16 @@ export function Topbar({
       <button type="button" className="pbtn" onClick={onOpenCreate}>
         <Icon name="plus" size={14} />
         Buat Tugas
+      </button>
+
+      <button
+        type="button"
+        className="ib"
+        onClick={onSignOut}
+        aria-label="Keluar"
+        title="Keluar"
+      >
+        <Icon name="logout" size={15} />
       </button>
     </header>
   );

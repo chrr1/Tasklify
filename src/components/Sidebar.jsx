@@ -8,7 +8,7 @@ import {
 
 const CATEGORY_ACCENTS = {
   Daily: { className: 'cat-daily', color: '#d97706' },
-  Campus: { className: 'cat-campus', color: '#7c3aed' },
+  Campus: { className: 'cat-campus', color: '#8b5a2b' },
   Work: { className: 'cat-work', color: '#2563eb' },
 };
 
@@ -91,7 +91,7 @@ export function Sidebar({
         {!isCollapsed && (
           <div className="ws-info">
             <b>
-              Tasklify <span className="pro">Personal</span>
+              Tasklify 
             </b>
             <small>Daily · Campus · Work</small>
           </div>
