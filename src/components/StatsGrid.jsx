@@ -17,25 +17,25 @@ export function StatsGrid({ tasks, onSelectNav }) {
     {
       icon: 'sun',
       value: todayPending,
-      label: 'Due Today',
+      label: 'Hari Ini',
       nav: 'Today',
     },
     {
       icon: 'lay',
       value: campusAndWork,
-      label: 'Campus & Work',
+      label: 'Kampus & Kerja',
       nav: 'Campus',
     },
     {
       icon: 'chk',
       value: completedCount,
-      label: 'Completed',
+      label: 'Selesai',
       nav: 'All Tasks',
     },
     {
       icon: 'ok',
       value: `${rate}%`,
-      label: 'Completion',
+      label: 'Progres',
       nav: 'Overview',
     },
   ];

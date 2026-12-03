@@ -7,11 +7,14 @@ import {
 
 export function TaskCard({
   task,
+  className = '',
   onToggleDone,
+  onTogglePin,
   onChangeStatus,
   onEdit,
   onDelete,
   onDragStart,
+  onDragEnd,
 }) {
   const isDone = task.status === 'done';
   const catStyle = CATEGORY_STYLES[task.category] || CATEGORY_STYLES.Daily;
@@ -19,9 +22,10 @@ export function TaskCard({
 
   return (
     <div
-      className={`tk${isDone ? ' is-done' : ''}`}
+      className={`tk${isDone ? ' is-done' : ''}${className ? ` ${className}` : ''}`}
       draggable
       onDragStart={(e) => onDragStart?.(e, task.id)}
+      onDragEnd={() => onDragEnd?.()}
     >
       <div className="t1">
         <button
@@ -43,6 +47,17 @@ export function TaskCard({
         </span>
 
         <div className="t1-actions">
+          {onTogglePin && (
+            <button
+              type="button"
+              className={`icon-act${task.pinned ? ' pinned' : ''}`}
+              onClick={() => onTogglePin(task.id)}
+              aria-label={task.pinned ? 'Unpin task' : 'Pin task'}
+              title={task.pinned ? 'Lepas pin' : 'Pin kartu (tampil miring)'}
+            >
+              <Icon name="pin" size={12} />
+            </button>
+          )}
           <button
             type="button"
             className="icon-act"

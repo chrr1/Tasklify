@@ -18,11 +18,11 @@ export function Topbar({
       </span>
       <span className="sp" />
 
-      <div className="progress-pill" title="Overall task completion">
+      <div className="progress-pill" title="Progres penyelesaian tugas">
         <strong>
           {doneCount}/{totalCount}
         </strong>
-        <span>Done</span>
+        <span>Selesai</span>
         <span className="progress-track">
           <span className="progress-fill" style={{ width: `${pct}%` }} />
         </span>
@@ -40,7 +40,7 @@ export function Topbar({
 
       <button type="button" className="pbtn" onClick={onOpenCreate}>
         <Icon name="plus" size={14} />
-        Create Task
+        Buat Tugas
       </button>
     </header>
   );

@@ -5,12 +5,16 @@ import { TaskCard } from './TaskCard';
 export function KanbanColumn({
   column,
   tasks,
+  draggingId,
+  draggingTask,
   onToggleDone,
+  onTogglePin,
   onChangeStatus,
   onEdit,
   onDelete,
   onAddInColumn,
   onDragStart,
+  onDragEnd,
   onDropTask,
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
@@ -20,8 +24,10 @@ export function KanbanColumn({
     if (!isDragOver) setIsDragOver(true);
   };
 
-  const handleDragLeave = () => {
-    setIsDragOver(false);
+  const handleDragLeave = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      setIsDragOver(false);
+    }
   };
 
   const handleDrop = (e) => {
@@ -31,7 +37,11 @@ export function KanbanColumn({
     if (taskId) {
       onDropTask(taskId, column.key);
     }
+    onDragEnd?.();
   };
+
+  const showFloatingPreview =
+    isDragOver && draggingTask && draggingTask.status !== column.key;
 
   return (
     <div>
@@ -53,20 +63,59 @@ export function KanbanColumn({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
-        {tasks.length === 0 ? (
+        {tasks.length === 0 && !showFloatingPreview ? (
           <div className="empty-state">No tasks in {column.name}</div>
         ) : (
-          tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onToggleDone={onToggleDone}
-              onChangeStatus={onChangeStatus}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onDragStart={onDragStart}
-            />
-          ))
+          tasks.map((task, index) => {
+            if (task.id === draggingId) {
+              return <div key={task.id} className="ghost" />;
+            }
+
+            const shouldFloat =
+              task.pinned || column.key === 'done';
+
+            if (shouldFloat) {
+              const tiltClass =
+                index % 2 === 0 ? 'pinned-float-right' : 'pinned-float-left';
+              return (
+                <div key={task.id} className="pend">
+                  <div className="ghost" />
+                  <TaskCard
+                    task={task}
+                    className={`pinned-float ${tiltClass}`}
+                    onToggleDone={onToggleDone}
+                    onTogglePin={onTogglePin}
+                    onChangeStatus={onChangeStatus}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    onDragStart={onDragStart}
+                    onDragEnd={onDragEnd}
+                  />
+                </div>
+              );
+            }
+
+            return (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onToggleDone={onToggleDone}
+                onTogglePin={onTogglePin}
+                onChangeStatus={onChangeStatus}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onDragStart={onDragStart}
+                onDragEnd={onDragEnd}
+              />
+            );
+          })
+        )}
+
+        {showFloatingPreview && (
+          <div className="pend">
+            <div className="ghost" />
+            <TaskCard task={draggingTask} className="float" />
+          </div>
         )}
 
         <button

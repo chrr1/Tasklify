@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
-import { Avatar } from './Avatar';
 import {
   VIEW_NAV_ITEMS,
   CATEGORY_NAV_ITEMS,
@@ -81,21 +80,14 @@ export function Sidebar({
   const categoryCount = (category) =>
     tasks.filter((t) => t.category === category && t.status !== 'done').length;
 
-  const todayTasks = tasks.filter((t) => t.dueDate === TODAY_ISO);
-  const todayDone = todayTasks.filter((t) => t.status === 'done').length;
-  const todayPct =
-    todayTasks.length > 0
-      ? Math.round((todayDone / todayTasks.length) * 100)
-      : 100;
-  const ringCircumference = 2 * Math.PI * 13;
-  const ringOffset = ringCircumference * (1 - todayPct / 100);
-
   return (
     <aside className={`side${isCollapsed ? ' collapsed' : ''}`}>
       <div className="ws">
-        <span className="logo">
-          <Icon name="atom" size={18} color="#fff" strokeWidth={1.6} />
-        </span>
+        <img
+          src="/assets/logo.jpg"
+          alt="Tasklify Logo"
+          className="logo-img"
+        />
         {!isCollapsed && (
           <div className="ws-info">
             <b>
@@ -123,7 +115,7 @@ export function Sidebar({
             setTimeout(() => searchInputRef.current?.focus(), 60);
           }
         }}
-        title={isCollapsed ? 'Search tasks (/)' : undefined}
+        title={isCollapsed ? 'Cari tugas (/)' : undefined}
       >
         <Icon name="sea" size={14} />
         {!isCollapsed && (
@@ -133,8 +125,8 @@ export function Sidebar({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search tasks..."
-              aria-label="Search tasks"
+              placeholder="Cari tugas..."
+              aria-label="Cari tugas"
             />
             {searchQuery ? (
               <button
@@ -205,53 +197,6 @@ export function Sidebar({
           ))}
         </div>
       )}
-
-      <div className="sp" />
-
-      {!isCollapsed && (
-        <div className="side-widget">
-          <div className="side-ring">
-            <svg width="34" height="34" viewBox="0 0 34 34">
-              <circle
-                className="side-ring-track"
-                cx="17"
-                cy="17"
-                r="13"
-                fill="none"
-                strokeWidth="3"
-              />
-              <circle
-                className="side-ring-fill"
-                cx="17"
-                cy="17"
-                r="13"
-                fill="none"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringOffset}
-              />
-            </svg>
-            <span>{todayPct}%</span>
-          </div>
-          <div className="side-widget-text">
-            <b>Today&apos;s Focus</b>
-            <small>
-              {todayDone} of {todayTasks.length} tasks done
-            </small>
-          </div>
-        </div>
-      )}
-
-      <div className="user" title={isCollapsed ? 'David Johnson' : undefined}>
-        <Avatar index={0} square />
-        {!isCollapsed && (
-          <div className="user-info">
-            <b>David Johnson</b>
-            <small>Student & Developer</small>
-          </div>
-        )}
-      </div>
     </aside>
   );
 }

@@ -16,6 +16,14 @@ import { TaskModal } from './components/TaskModal';
 const STORAGE_KEY = 'tasklify_personal_tasks_v1';
 const PRIORITY_RANK = { urgent: 0, med: 1, low: 2 };
 
+function getTimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 4 && hour < 11) return 'Selamat Pagi';
+  if (hour >= 11 && hour < 15) return 'Selamat Siang';
+  if (hour >= 15 && hour < 18) return 'Selamat Sore';
+  return 'Selamat Malam';
+}
+
 function loadInitialTasks() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -75,6 +83,12 @@ export default function App() {
           ? { ...t, status: t.status === 'done' ? 'todo' : 'done' }
           : t
       )
+    );
+  };
+
+  const handleTogglePin = (taskId) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, pinned: !t.pinned } : t))
     );
   };
 
@@ -170,10 +184,10 @@ export default function App() {
         />
 
         <main className="body">
-          <h1>Welcome Back David..!</h1>
+          <h1>{getTimeGreeting()}, David!</h1>
           <div className="sub">
-            Organize your daily routine, campus deadlines, and work tasks in one
-            place.
+            Kelola rutinitas harian, deadline kampus, dan pekerjaanmu dalam satu
+            tempat.
           </div>
 
           <StatsGrid tasks={tasks} onSelectNav={handleSelectNav} />
@@ -196,6 +210,7 @@ export default function App() {
             <KanbanBoard
               tasks={filteredTasks}
               onToggleDone={handleToggleDone}
+              onTogglePin={handleTogglePin}
               onChangeStatus={handleChangeStatus}
               onEdit={handleOpenEdit}
               onDelete={handleDeleteTask}

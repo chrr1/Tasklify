@@ -45,15 +45,15 @@ export function ViewToolbar({
         type="button"
         className="sq"
         onClick={onToggleSort}
-        title="Toggle sort order"
+        title="Ubah urutan tugas"
       >
         <Icon name="ud" size={13} />
-        {sortBy === 'dueDate' ? 'By Date' : 'By Priority'}
+        {sortBy === 'dueDate' ? 'Urut Tanggal' : 'Urut Prioritas'}
       </button>
 
       <button type="button" className="nbtn" onClick={onOpenCreate}>
         <Icon name="plus" size={13} />
-        New Task
+        Tugas Baru
       </button>
     </div>
   );
