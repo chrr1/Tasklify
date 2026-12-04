@@ -8,6 +8,8 @@ export function Topbar({
   totalCount,
   onOpenCreate,
   onSignOut,
+  canInstall,
+  onInstallApp,
 }) {
   const isDark = theme === 'dark';
   const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
@@ -28,6 +30,18 @@ export function Topbar({
           <span className="progress-fill" style={{ width: `${pct}%` }} />
         </span>
       </div>
+
+      {canInstall && (
+        <button
+          type="button"
+          className="ib"
+          onClick={onInstallApp}
+          aria-label="Install Aplikasi"
+          title="Install ke Homescreen"
+        >
+          <Icon name="download" size={15} />
+        </button>
+      )}
 
       <button
         type="button"
